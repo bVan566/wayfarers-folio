@@ -1,0 +1,76 @@
+# Warrior talent trees: name, place, rank count and prerequisite of each talent.
+# Data from Talents Forever (https://talentsforever.com/), CC BY 4.0
+# (https://creativecommons.org/licenses/by/4.0/); export of 12 December 2026.
+# Changed by us: only those four fields are kept, rearranged into this format,
+# with prerequisites given by position. Icons are our own choice from
+# game-icons.net. Places were also checked against the in-game talent window.
+# See assets/talents/CREDITS.txt.
+class = "Warrior"
+
+[[tree]]
+name = "Arms"
+talents = [
+    { name = "Improved Heroic Strike", tier = 1, column = 1, ranks = 3, icon = "sword-wound" },
+    { name = "Deflection", tier = 1, column = 2, ranks = 5, icon = "dodge" },
+    { name = "Improved Rend", tier = 1, column = 3, ranks = 3, icon = "bleeding-wound" },
+    { name = "Improved Charge", tier = 2, column = 1, ranks = 2, icon = "charging-bull" },
+    { name = "Improved Tactical Mastery", tier = 2, column = 2, ranks = 3, icon = "swords-emblem" },
+    { name = "Improved Overpower", tier = 2, column = 4, ranks = 2, icon = "sword-clash" },
+    { name = "Anger Management", tier = 3, column = 2, ranks = 1, needs = [2, 2], icon = "angry-eyes" },
+    { name = "Deep Wounds", tier = 3, column = 3, ranks = 3, needs = [1, 3], icon = "bloody-sword" },
+    { name = "Spearing Strike", tier = 4, column = 1, ranks = 1, icon = "halberd" },
+    { name = "Two-Handed Weapon Specialization", tier = 4, column = 2, ranks = 3, icon = "battle-axe" },
+    { name = "Impale", tier = 4, column = 3, ranks = 2, needs = [3, 3], icon = "meat-hook" },
+    { name = "Bloodthrill", tier = 5, column = 1, ranks = 2, icon = "bleeding-heart" },
+    { name = "Sweeping Strikes", tier = 5, column = 2, ranks = 1, icon = "sword-spin" },
+    { name = "Weaponmaster", tier = 5, column = 3, ranks = 5, icon = "sword-brandish" },
+    { name = "Improved Slam", tier = 6, column = 1, ranks = 2, icon = "flanged-mace" },
+    { name = "Improved Hamstring", tier = 6, column = 3, ranks = 3, icon = "achilles-heel" },
+    { name = "Mortal Strike", tier = 7, column = 2, ranks = 1, needs = [5, 2], icon = "crossed-swords" },
+]
+
+[[tree]]
+name = "Fury"
+talents = [
+    { name = "Booming Voice", tier = 1, column = 2, ranks = 5, icon = "sonic-shout" },
+    { name = "Cruelty", tier = 1, column = 3, ranks = 5, icon = "sacrificial-dagger" },
+    { name = "Lingering Rage", tier = 2, column = 2, ranks = 5, icon = "flame" },
+    { name = "Unbridled Wrath", tier = 2, column = 3, ranks = 5, icon = "angry-eyes" },
+    { name = "Furious Precision", tier = 3, column = 1, ranks = 3, icon = "plain-dagger" },
+    { name = "Piercing Howl", tier = 3, column = 2, ranks = 1, icon = "screaming" },
+    { name = "Blood Craze", tier = 3, column = 3, ranks = 3, icon = "bleeding-heart" },
+    { name = "Enrage", tier = 3, column = 4, ranks = 5, icon = "enrage" },
+    { name = "Dual Wield Specialization", tier = 4, column = 1, ranks = 5, icon = "crossed-swords" },
+    { name = "Reckless Swings", tier = 4, column = 2, ranks = 1, icon = "sword-spin" },
+    { name = "Improved Execute", tier = 4, column = 4, ranks = 2, icon = "skull-crossed-bones" },
+    { name = "Improved Berserker Rage", tier = 5, column = 1, ranks = 2, icon = "rally-the-troops" },
+    { name = "Death Wish", tier = 5, column = 2, ranks = 1, icon = "death-skull" },
+    { name = "Gore Drinker", tier = 5, column = 3, ranks = 2, needs = [3, 3], icon = "bloody-sword" },
+    { name = "Improved Intercept", tier = 5, column = 4, ranks = 2, icon = "charging-bull" },
+    { name = "Improved Whirlwind", tier = 6, column = 1, ranks = 2, icon = "thunder-struck" },
+    { name = "Flurry", tier = 6, column = 3, ranks = 3, icon = "sprint" },
+    { name = "Bloodthirst", tier = 7, column = 2, ranks = 1, needs = [5, 2], icon = "bleeding-wound" },
+]
+
+[[tree]]
+name = "Protection"
+talents = [
+    { name = "Improved Bloodrage", tier = 1, column = 1, ranks = 2, icon = "enrage" },
+    { name = "Shield Specialization", tier = 1, column = 2, ranks = 5, icon = "shield" },
+    { name = "Iron Will", tier = 1, column = 3, ranks = 5, icon = "brutal-helm" },
+    { name = "Anticipation", tier = 2, column = 1, ranks = 5, icon = "dodge" },
+    { name = "Improved Revenge", tier = 2, column = 3, ranks = 3, icon = "swords-emblem" },
+    { name = "Improved Thunder Clap", tier = 2, column = 4, ranks = 3, icon = "thunder-struck" },
+    { name = "Last Stand", tier = 3, column = 1, ranks = 1, icon = "heart-armor" },
+    { name = "Master of Defense", tier = 3, column = 2, ranks = 2, needs = [1, 2], icon = "templar-shield" },
+    { name = "Improved Disarm", tier = 3, column = 3, ranks = 3, icon = "fist" },
+    { name = "Defiance", tier = 3, column = 4, ranks = 3, icon = "angry-eyes" },
+    { name = "Improved Sunder Armor", tier = 4, column = 1, ranks = 3, icon = "armor-downgrade" },
+    { name = "Vanguard", tier = 4, column = 2, ranks = 1, icon = "rally-the-troops" },
+    { name = "Improved Shield Bash", tier = 4, column = 3, ranks = 2, icon = "shield-bash" },
+    { name = "Improved Shield Wall", tier = 5, column = 1, ranks = 2, icon = "chest-armor" },
+    { name = "Concussion Blow", tier = 5, column = 2, ranks = 1, icon = "knockout" },
+    { name = "Focused Rage", tier = 5, column = 3, ranks = 3, icon = "flame" },
+    { name = "Bastion", tier = 6, column = 3, ranks = 5, icon = "heart-tower" },
+    { name = "Shield Slam", tier = 7, column = 2, ranks = 1, needs = [5, 2], icon = "shield-reflect" },
+]

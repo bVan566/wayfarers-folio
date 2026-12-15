@@ -1,0 +1,23 @@
+Talent tree data
+
+The Priest and Warrior talent trees (each talent's name, place in the tree,
+rank count and prerequisite) are adapted from the talent data of
+Talents Forever, https://talentsforever.com/
+(export of 12 December 2026, https://talentsforever.com/data.json),
+used under the Creative Commons Attribution 4.0 International licence,
+https://creativecommons.org/licenses/by/4.0/
+
+The data was first consulted through WoW Forever Talent,
+https://wowforevertalent.com/, which credits the same source.
+
+Changes made for The Wayfarer's Folio (first released as Adventurer's
+Ledger): only the four fields above are used, rearranged into the app's own
+layout files; prerequisites are given by position; the Shadow tree uses the
+name the game gives it, "Shadow Magic".
+Talent descriptions, icons and the sites' artwork and interface are not
+included. Places were also checked against the in-game talent window.
+
+The data is provided as is, without warranties of any kind; see the licence.
+The licence covers Talents Forever's own work of reading, checking and
+arranging the data. Talent names and other game text are the property of
+Blizzard Entertainment, Inc., and are not covered by that licence.

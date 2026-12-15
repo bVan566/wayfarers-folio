@@ -1,0 +1,223 @@
+// What the Ledger views display and what they can ask for. Filled by
+// src/ledger/view.rs; texts arrive ready to show.
+
+export struct TipLine { text: string, color: color }
+
+export struct RosterEntry {
+    id: string,
+    name: string,
+    detail: string,
+    place: string,
+    tags: string,
+    sync: string,
+    mark: string,
+    class-color: color,
+    faction-color: color,
+    dim: bool,
+    alert: bool,
+}
+
+// The selected character, as shown in the banner and the compact widget.
+export struct Identity {
+    id: string,
+    name: string,
+    detail: string,
+    mark: string,
+    class-color: color,
+    faction: string,
+    faction-color: color,
+    place: string,
+    gold: string,
+    xp: float,
+    rested: float,
+    xp-text: string,
+    rested-text: string,
+    quests: string,
+    sync: string,
+    captured: string,
+    notice: string,
+}
+
+export struct Fact { label: string, value: string, note: string }
+export struct FactGroup { title: string, note: string, facts: [Fact] }
+
+export struct Meter { name: string, value: string, note: string, fraction: float, color: color }
+export struct MeterGroup { title: string, note: string, meters: [Meter] }
+
+export struct ItemView {
+    name: string,
+    icon: string, // SVG path data
+    mark: string,
+    color: color,
+    count: string,
+    meta: string,
+    slot: string,
+    empty: bool,
+    wear: float,
+    wear-text: string,
+    tip: [TipLine],
+}
+export struct ItemGroup { title: string, note: string, items: [ItemView] }
+
+// state: 0 locked, 1 available, 2 partly learned, 3 fully learned.
+export struct TalentNode { name: string, icon: string, tint: color, rank: string, state: int, row: int, col: int, tip: [TipLine] }
+// A prerequisite arrow from one cell to another; lit when the prerequisite is met.
+export struct TalentLink { from-row: int, from-col: int, to-row: int, to-col: int, lit: bool }
+export struct TalentTree { title: string, spent: string, rows: int, nodes: [TalentNode], links: [TalentLink] }
+
+export struct SpellView { name: string, icon: string, tint: color, rank: string, meta: string, tip: [TipLine] }
+export struct SpellGroup { title: string, spells: [SpellView] }
+
+// One line of the quest list: a region heading or a quest.
+export struct QuestRow { heading: bool, title: string, level: string, state: string, ready: bool, quest: int }
+export struct Objective { text: string, done: bool, note: string }
+export struct QuestDetail {
+    quest: int,
+    title: string,
+    meta: string,
+    state: string,
+    summary: string,
+    description: string,
+    rewards: string,
+    objectives: [Objective],
+    objectives-note: string,
+    planned: bool,
+}
+
+export struct HistoryRow { when: string, text: string, color: color }
+export struct GoalRow { kind: string, text: string, done: bool, status: string, index: int }
+
+export global Lore {
+    out property <string> serif: "Palatino Linotype";
+    out property <color> gold: #d9b76c;
+    out property <color> backdrop: #12151b;
+    out property <color> panel: #ffffff09;
+    out property <color> raised: #ffffff12;
+    out property <color> line: #ffffff1a;
+    out property <color> good: #7fca8b;
+    out property <color> xp: #9a6bd6;
+    out property <color> rested: #4f7fc4;
+    out property <color> field: #00000040;
+}
+
+export global Ledger {
+    in property <string> version;
+    in property <string> status; // set while there is nothing to show
+    in property <bool> has-characters;
+    in property <int> character-count;
+    in property <string> game-folder;
+    in property <string> message; // brief feedback at the bottom
+    in property <bool> message-has-file;
+
+    in property <[RosterEntry]> roster;
+    in property <string> roster-note;
+    in property <[string]> realm-filters;
+    in-out property <int> realm-filter;
+    in property <[string]> faction-filters: ["All factions", "Horde", "Alliance"];
+    in-out property <int> faction-filter;
+
+    in property <Identity> who;
+    in property <[FactGroup]> overview;
+    in property <[FactGroup]> combat;
+    in property <string> stats-note;
+    in property <[HistoryRow]> progress;
+
+    in property <[ItemView]> worn-left;
+    in property <[ItemView]> worn-right;
+    in property <[ItemView]> worn-weapons;
+    in property <[Fact]> gear-totals;
+    in property <string> gear-note;
+    in property <[HistoryRow]> gear-history;
+
+    in property <[ItemGroup]> items;
+    in property <[string]> item-kinds;
+    in-out property <int> item-kind;
+    in-out property <int> item-view;
+    in-out property <string> item-search;
+    in property <string> item-summary;
+
+    in property <[TalentTree]> talents;
+    in property <[TalentTree]> legacy-talents;
+    in property <string> talent-note;
+    in property <[SpellGroup]> spells;
+    in property <string> spell-note;
+
+    in property <[MeterGroup]> skills;
+    in property <[MeterGroup]> reputation;
+
+    in property <[QuestRow]> quests;
+    in property <QuestDetail> quest;
+    in property <string> completed-count;
+    in property <string> completed-named;
+    in property <string> completed-ids;
+
+    // The player's own content.
+    in property <int> designation: -1;
+    in property <int> standing: -1;
+    in property <int> ruleset: -1;
+    in-out property <string> server;
+    in property <[string]> designations;
+    in property <[string]> standings;
+    in property <[string]> rulesets;
+    in property <[string]> goal-kinds;
+    in property <[GoalRow]> goals;
+    in-out property <string> session-notes;
+    in property <[string]> topics;
+    in property <[string]> topic-prompts;
+    in property <[bool]> topic-filled;
+    in-out property <int> topic;
+    in-out property <string> topic-text;
+    // Replaced whenever the text fields must start over with other content.
+    in property <[int]> fresh-fields: [0];
+    in property <string> saved;
+
+    callback open();
+    callback select(id: string);
+    callback step(by: int);
+    callback refresh();
+    callback choose-folder();
+    callback find-automatically();
+    callback filter-roster();
+    callback filter-items(search: string);
+    callback show-quest(id: int);
+    callback set-designation(i: int);
+    callback set-standing(i: int);
+    callback set-ruleset(i: int);
+    callback set-server(text: string);
+    callback add-goal(kind: int, text: string);
+    callback plan-quest(id: int);
+    callback toggle-goal(i: int);
+    callback remove-goal(i: int);
+    callback set-session-notes(text: string);
+    callback show-topic(i: int);
+    callback set-topic-text(text: string);
+    callback export-character(with-personal: bool);
+    callback export-roster();
+    callback reveal-export();
+}
+
+// The one tooltip. Whatever is hovered fills it in.
+export global Tip {
+    in-out property <[TipLine]> lines;
+    in-out property <string> title;
+    in-out property <color> color;
+    in-out property <length> x;
+    in-out property <length> y;
+    in-out property <length> over; // width of the hovered element
+    in-out property <bool> shown;
+    public function show(title: string, color: color, lines: [TipLine], x: length, y: length, over: length) {
+        self.title = title;
+        self.color = color;
+        self.lines = lines;
+        self.x = x;
+        self.y = y;
+        self.over = over;
+        self.shown = true;
+    }
+    // Only whoever opened it closes it: the next element may open it first.
+    public function hide(x: length, y: length) {
+        if self.x == x && self.y == y {
+            self.shown = false;
+        }
+    }
+}

@@ -1,0 +1,76 @@
+# Priest talent trees: name, place, rank count and prerequisite of each talent.
+# Data from Talents Forever (https://talentsforever.com/), CC BY 4.0
+# (https://creativecommons.org/licenses/by/4.0/); export of 12 December 2026.
+# Changed by us: only those four fields are kept, rearranged into this format,
+# with prerequisites given by position, and the Shadow tree named "Shadow Magic"
+# as the game and its saved data name it. Icons are our own choice from
+# game-icons.net. Places were also checked against the in-game talent window.
+# See assets/talents/CREDITS.txt.
+class = "Priest"
+
+[[tree]]
+name = "Discipline"
+talents = [
+    { name = "Power in Light", tier = 1, column = 1, ranks = 5, icon = "sunbeams" },
+    { name = "Wand Specialization", tier = 1, column = 2, ranks = 2, icon = "crystal-wand" },
+    { name = "Twin Disciplines", tier = 1, column = 3, ranks = 5, icon = "magic-swirl" },
+    { name = "Silent Resolve", tier = 2, column = 1, ranks = 3, icon = "ghost" },
+    { name = "Holy Precision", tier = 2, column = 2, ranks = 3, icon = "all-seeing-eye" },
+    { name = "Mental Strength", tier = 2, column = 3, ranks = 5, icon = "brain-tentacle" },
+    { name = "Martyrdom", tier = 2, column = 4, ranks = 2, icon = "bleeding-heart" },
+    { name = "Mental Agility", tier = 3, column = 1, ranks = 3, icon = "sprint" },
+    { name = "Inner Focus", tier = 3, column = 2, ranks = 1, icon = "rune-stone" },
+    { name = "Improved Power Word: Shield", tier = 3, column = 3, ranks = 3, icon = "magic-shield" },
+    { name = "Meditation", tier = 3, column = 4, ranks = 3, icon = "prayer" },
+    { name = "Improved Inner Fire", tier = 4, column = 1, ranks = 3, icon = "fire-shield" },
+    { name = "Improved Mana Burn", tier = 4, column = 2, ranks = 2, icon = "cursed-star" },
+    { name = "Soul Warding", tier = 4, column = 3, ranks = 1, needs = [3, 3], icon = "heart-armor" },
+    { name = "Penance", tier = 5, column = 2, ranks = 1, icon = "lightning-helix" },
+    { name = "Renewed Hope", tier = 5, column = 3, ranks = 5, needs = [4, 3], icon = "remedy" },
+    { name = "Divine Aegis", tier = 6, column = 3, ranks = 3, icon = "heart-tower" },
+    { name = "Power Infusion", tier = 7, column = 2, ranks = 1, needs = [5, 2], icon = "glowing-hands" },
+]
+
+[[tree]]
+name = "Holy"
+talents = [
+    { name = "Twilight Focus", tier = 1, column = 1, ranks = 3, icon = "crystal-ball" },
+    { name = "Improved Renew", tier = 1, column = 2, ranks = 3, icon = "regeneration" },
+    { name = "Holy Specialization", tier = 1, column = 3, ranks = 5, icon = "holy-symbol" },
+    { name = "Spell Warding", tier = 2, column = 2, ranks = 5, icon = "shield-reflect" },
+    { name = "Divine Fury", tier = 2, column = 3, ranks = 5, icon = "sun" },
+    { name = "Holy Nova", tier = 3, column = 1, ranks = 1, icon = "sunbeams" },
+    { name = "Blessed Recovery", tier = 3, column = 2, ranks = 3, icon = "heart-armor" },
+    { name = "Inspiration", tier = 3, column = 4, ranks = 3, icon = "angel-wings" },
+    { name = "Holy Reach", tier = 4, column = 1, ranks = 2, icon = "all-seeing-eye" },
+    { name = "Improved Healing", tier = 4, column = 2, ranks = 3, icon = "healing" },
+    { name = "Searing Light", tier = 4, column = 3, ranks = 2, needs = [2, 3], icon = "flame" },
+    { name = "Holy Binding", tier = 4, column = 4, ranks = 1, icon = "manacles" },
+    { name = "Litany of Light", tier = 5, column = 1, ranks = 2, icon = "scroll-unfurled" },
+    { name = "Spirit of Redemption", tier = 5, column = 2, ranks = 1, icon = "ghost-ally" },
+    { name = "Spiritual Guidance", tier = 5, column = 3, ranks = 5, icon = "prayer" },
+    { name = "Spiritual Healing", tier = 6, column = 3, ranks = 3, icon = "glowing-hands" },
+    { name = "Prayer of Mending", tier = 7, column = 2, ranks = 1, needs = [5, 2], icon = "remedy" },
+]
+
+[[tree]]
+name = "Shadow Magic"
+talents = [
+    { name = "Shadow Focus", tier = 1, column = 1, ranks = 5, icon = "all-seeing-eye" },
+    { name = "Blackout", tier = 1, column = 2, ranks = 5, icon = "knockout" },
+    { name = "Spirit Tap", tier = 1, column = 3, ranks = 5, icon = "ghost-ally" },
+    { name = "Improved Mind Blast", tier = 2, column = 1, ranks = 5, icon = "brain-tentacle" },
+    { name = "Improved Shadow Word: Pain", tier = 2, column = 3, ranks = 2, icon = "death-skull" },
+    { name = "Shadow Reach", tier = 2, column = 4, ranks = 2, icon = "shadow-grasp" },
+    { name = "Improved Psychic Scream", tier = 3, column = 2, ranks = 2, needs = [1, 2], icon = "screaming" },
+    { name = "Mind Flay", tier = 3, column = 3, ranks = 1, icon = "psychic-waves" },
+    { name = "Improved Mind Flay", tier = 3, column = 4, ranks = 2, needs = [3, 3], icon = "psychic-waves" },
+    { name = "Dark Inspiration", tier = 4, column = 1, ranks = 5, icon = "cursed-star" },
+    { name = "Vampiric Embrace", tier = 4, column = 2, ranks = 1, icon = "bleeding-heart" },
+    { name = "Shadow Weaving", tier = 4, column = 3, ranks = 3, icon = "magic-swirl" },
+    { name = "Silence", tier = 5, column = 1, ranks = 1, icon = "ghost" },
+    { name = "Devouring Contagion", tier = 5, column = 3, ranks = 2, icon = "virus" },
+    { name = "Early Demise", tier = 6, column = 1, ranks = 2, icon = "tombstone" },
+    { name = "Darkness", tier = 6, column = 3, ranks = 5, icon = "evil-book" },
+    { name = "Shadowform", tier = 7, column = 2, ranks = 1, needs = [4, 2], icon = "spectre" },
+]

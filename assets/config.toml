@@ -1,0 +1,21 @@
+# The Wayfarer's Folio configuration.
+# Edit, save, then choose "Reload configuration" from the tray icon.
+# An invalid value falls back to its default and is noted in wayfarers-folio.log.
+
+[appearance]
+accent = "#6cb6ff"
+surface_opacity = 0.45   # 0 = clear glass, 1 = solid
+corner_radius = 12
+interface_scale = 1.0    # text, controls and spacing; widget sizes are unaffected
+glass = true             # blur behind widgets (also needs Windows "Transparency effects")
+animations = true        # also needs Windows "Animation effects"
+
+[folio]
+game_folder = ""         # empty = find World of Warcraft automatically
+
+# Positions and sizes are written here when you move or resize a widget in
+# layout editing mode. Units are 1/96 inch, from the top-left of the monitor's
+# work area. Delete x and y to return a widget to its default place.
+
+[widgets.folio]
+enabled = true

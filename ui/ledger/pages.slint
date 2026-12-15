@@ -1,0 +1,555 @@
+// The sections of the character workspace.
+
+import { Theme } from "@engine/theme.slint";
+import { Label, Value } from "@engine/parts.slint";
+import { Ledger, Lore, Tip, ItemView, MeterGroup, SpellView, TalentNode, TalentTree } from "model.slint";
+import {
+    Body, Button, Card, Check, Choices, Editor, FactCard, FactLine, Field, Glyph, Heading, HistoryList, ItemTile, MeterLine,
+    Meterbar, Note, Ornament, Scroll, Select
+} from "kit.slint";
+
+export component OverviewPage inherits Scroll {
+    HorizontalLayout {
+        spacing: 12px;
+        VerticalLayout {
+            width: (parent.width - 24px) / 3;
+            alignment: start;
+            spacing: 12px;
+            Card {
+                title: "Experience";
+                note: Ledger.who.xp-text;
+                Meterbar { height: 8px; value: Ledger.who.xp; extra: Ledger.who.rested; fill: Lore.xp; }
+                Note { text: Ledger.who.rested-text; }
+            }
+            for group in Ledger.overview: FactCard { group: group; }
+        }
+        VerticalLayout {
+            width: (parent.width - 24px) / 3;
+            alignment: start;
+            spacing: 12px;
+            if Ledger.stats-note != "": Card {
+                title: "Active effects";
+                Note { text: Ledger.stats-note; }
+            }
+            for group in Ledger.combat: FactCard { group: group; }
+        }
+        VerticalLayout {
+            width: (parent.width - 24px) / 3;
+            alignment: start;
+            spacing: 12px;
+            Card {
+                title: "Your records";
+                note: "Not from the game";
+                Label { text: "Role"; }
+                Choices {
+                    options: Ledger.designations;
+                    current: Ledger.designation;
+                    clearable: true;
+                    chosen(i) => { Ledger.set-designation(i); }
+                }
+                Label { text: "Status"; }
+                Choices {
+                    options: Ledger.standings;
+                    current: Ledger.standing;
+                    clearable: true;
+                    chosen(i) => { Ledger.set-standing(i); }
+                }
+                Label { text: "Server"; }
+                for _ in Ledger.fresh-fields: Field {
+                    placeholder: "Server name";
+                    text <=> Ledger.server;
+                    edited(t) => { Ledger.set-server(t); }
+                }
+                Label { text: "Ruleset"; }
+                Select {
+                    options: Ledger.rulesets;
+                    current: Ledger.ruleset;
+                    chosen(i) => { Ledger.set-ruleset(i); }
+                }
+                Note { text: "The game files don't record the server, so set it here. It is used for roster filters and exports."; }
+            }
+            Card {
+                title: "Progression";
+                HistoryList {
+                    rows: Ledger.progress;
+                    empty: "Changes between sessions will be listed here.";
+                }
+            }
+        }
+    }
+}
+
+component SlotColumn inherits VerticalLayout {
+    in property <[ItemView]> items;
+    alignment: start;
+    spacing: 2px;
+    for item in root.items: ItemTile { item: item; }
+}
+
+export component ArmoryPage inherits Scroll {
+    HorizontalLayout {
+        spacing: 12px;
+        Card {
+            horizontal-stretch: 2;
+            title: "Equipped";
+            note: Ledger.gear-note;
+            HorizontalLayout {
+                spacing: 10px;
+                SlotColumn { items: Ledger.worn-left; horizontal-stretch: 1; preferred-width: 200px; }
+                SlotColumn { items: Ledger.worn-right; horizontal-stretch: 1; preferred-width: 200px; }
+            }
+            Rectangle { height: 1px; background: Lore.line; }
+            HorizontalLayout {
+                spacing: 10px;
+                for item in Ledger.worn-weapons: ItemTile { item: item; horizontal-stretch: 1; preferred-width: 120px; }
+            }
+        }
+        VerticalLayout {
+            width: 270px;
+            alignment: start;
+            spacing: 12px;
+            Card {
+                title: "From equipment";
+                gap: 5px;
+                Note { text: "Added up from the items themselves. Buffs, talents and base attributes are not included."; }
+                for fact in Ledger.gear-totals: FactLine { fact: fact; }
+            }
+            Card {
+                title: "Equipment history";
+                HistoryList {
+                    rows: Ledger.gear-history;
+                    empty: "Item changes between sessions will be listed here.";
+                }
+            }
+        }
+    }
+}
+
+// --- Talents ------------------------------------------------------------
+
+component TalentButton inherits Rectangle {
+    in property <TalentNode> node;
+    private property <color> edge: root.node.state == 3 ? Lore.gold : root.node.state >= 1 ? #5fd35f : #ffffff1a;
+    width: 40px;
+    height: 40px;
+    Glyph {
+        icon: root.node.icon;
+        tint: root.node.tint;
+        faded: root.node.state == 0;
+        border-color: root.edge;
+        border-width: root.node.state >= 2 ? 2px : 1px;
+        lit: 1;
+    }
+    if root.node.state > 0 && root.node.rank != "": Rectangle {
+        x: parent.width - self.width + 6px;
+        y: parent.height - self.height + 5px;
+        width: rank.preferred-width + 8px;
+        height: 15px;
+        border-radius: 4px;
+        background: #0b0d11;
+        border-width: 1px;
+        border-color: root.edge.with-alpha(0.7);
+        rank := Text {
+            text: root.node.rank;
+            color: root.node.state == 3 ? Lore.gold : #7ee07e;
+            font-size: 10px;
+            font-weight: 600;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+    area := TouchArea {
+        changed has-hover => {
+            if (self.has-hover) {
+                Tip.show(root.node.name, root.node.state == 0 ? Theme.muted : Lore.gold, root.node.tip, root.absolute-position.x, root.absolute-position.y, root.width);
+            } else {
+                Tip.hide(root.absolute-position.x, root.absolute-position.y);
+            }
+        }
+    }
+}
+
+component TalentPanel inherits Rectangle {
+    in property <TalentTree> tree;
+    private property <length> cell-w: 58px;
+    private property <length> cell-h: 62px;
+    private property <length> grid-w: 4 * root.cell-w;
+    private property <length> left: (root.width - root.grid-w) / 2;
+    min-width: root.grid-w + 24px;
+    background: @linear-gradient(180deg, Lore.gold.with-alpha(0.07) 0%, Lore.panel 30%, Lore.panel 100%);
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: Lore.line;
+    VerticalLayout {
+        padding: 14px;
+        spacing: 10px;
+        alignment: start;
+        HorizontalLayout {
+            Heading { text: root.tree.title; horizontal-stretch: 1; overflow: elide; }
+            Label { text: root.tree.spent; font-size: 11px; color: Lore.gold; vertical-alignment: center; }
+        }
+        Ornament { }
+        Rectangle {
+            height: max(1, root.tree.rows) * root.cell-h;
+            if root.tree.nodes.length == 0: Label {
+                text: "No talents learned";
+                font-size: 11px;
+                color: #ffffff38;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            // Links first, under the talents: across along the source row, then down.
+            for link in root.tree.links: line := Rectangle {
+                private property <length> x1: root.left - 14px + (link.from-col + 0.5) * root.cell-w;
+                private property <length> x2: root.left - 14px + (link.to-col + 0.5) * root.cell-w;
+                private property <length> y1: (link.from-row + 0.5) * root.cell-h;
+                private property <length> y2: link.to-row * root.cell-h + 11px;
+                private property <color> ink: link.lit ? Lore.gold.with-alpha(0.8) : #ffffff26;
+                if line.x1 != line.x2: Rectangle {
+                    x: min(line.x1, line.x2);
+                    y: line.y1 - 1.5px;
+                    width: abs(line.x2 - line.x1) + 3px;
+                    height: 3px;
+                    background: line.ink;
+                }
+                Rectangle {
+                    x: line.x2 - 1.5px;
+                    y: line.y1;
+                    width: 3px;
+                    height: max(0px, line.y2 - line.y1);
+                    background: line.ink;
+                }
+            }
+            for node in root.tree.nodes: TalentButton {
+                node: node;
+                x: root.left - 14px + node.col * root.cell-w + (root.cell-w - 40px) / 2;
+                y: node.row * root.cell-h + 11px;
+            }
+        }
+    }
+}
+
+export component TalentsPage inherits Scroll {
+    HorizontalLayout {
+        spacing: 12px;
+        for tree in Ledger.talents: TalentPanel { tree: tree; horizontal-stretch: 1; }
+    }
+    if Ledger.talent-note != "": Note { text: Ledger.talent-note; }
+    if Ledger.legacy-talents.length > 0: HorizontalLayout {
+        spacing: 12px;
+        for tree in Ledger.legacy-talents: TalentPanel { tree: tree; horizontal-stretch: 1; }
+    }
+}
+
+// --- Spellbook ----------------------------------------------------------
+
+component SpellTile inherits Rectangle {
+    in property <SpellView> spell;
+    height: 52px;
+    border-radius: 6px;
+    background: area.has-hover ? Lore.raised : transparent;
+    Glyph { x: 5px; width: 40px; height: 40px; icon: root.spell.icon; tint: root.spell.tint; }
+    VerticalLayout {
+        x: 55px;
+        width: root.width - 60px;
+        alignment: center;
+        spacing: 1px;
+        Value { text: root.spell.name; font-size: 12.5px; font-weight: 600; overflow: elide; }
+        HorizontalLayout {
+            spacing: 6px;
+            if root.spell.rank != "": Label { text: root.spell.rank; font-size: 11px; color: Lore.gold; }
+            Label { text: root.spell.meta; font-size: 11px; overflow: elide; horizontal-stretch: 1; }
+        }
+    }
+    area := TouchArea {
+        changed has-hover => {
+            if (self.has-hover) {
+                Tip.show(root.spell.name, root.spell.tint, root.spell.tip, root.absolute-position.x, root.absolute-position.y, root.width);
+            } else {
+                Tip.hide(root.absolute-position.x, root.absolute-position.y);
+            }
+        }
+    }
+}
+
+export component SpellbookPage inherits Scroll {
+    if Ledger.spell-note != "": Note { text: Ledger.spell-note; }
+    for group in Ledger.spells: Card {
+        title: group.title;
+        note: group.spells.length;
+        Rectangle {
+            private property <int> columns: max(1, floor(self.width / 220px));
+            private property <length> tile-w: self.width / self.columns;
+            height: ceil(group.spells.length / self.columns) * 56px;
+            for spell[i] in group.spells: SpellTile {
+                spell: spell;
+                x: mod(i, parent.columns) * parent.tile-w;
+                y: floor(i / parent.columns) * 56px;
+                width: parent.tile-w - 6px;
+            }
+        }
+    }
+}
+
+export component InventoryPage inherits VerticalLayout {
+    spacing: 10px;
+    HorizontalLayout {
+        spacing: 8px;
+        Choices {
+            options: ["Bags", "All items", "Crafting materials"];
+            current: Ledger.item-view;
+            chosen(i) => { Ledger.item-view = i; Ledger.filter-items(search.text); }
+        }
+        Rectangle { horizontal-stretch: 1; }
+        Select {
+            width: 150px;
+            options: Ledger.item-kinds;
+            current: Ledger.item-kind;
+            chosen(i) => { Ledger.item-kind = i; Ledger.filter-items(search.text); }
+        }
+        search := Field {
+            width: 200px;
+            placeholder: "Search items";
+            text <=> Ledger.item-search;
+            edited(t) => { Ledger.filter-items(t); }
+        }
+    }
+    Note { text: Ledger.item-summary; }
+    Scroll {
+        vertical-stretch: 1;
+        private property <int> columns: max(2, floor((self.width - 40px) / 220px));
+        private property <length> cell: (self.width - 40px) / self.columns;
+        if Ledger.items.length == 0: Note { text: "Nothing matches."; }
+        for group in Ledger.items: Card {
+            title: group.title;
+            note: group.note;
+            Rectangle {
+                height: ceil(group.items.length / columns) * 50px;
+                for item[i] in group.items: ItemTile {
+                    x: mod(i, columns) * cell;
+                    y: floor(i / columns) * 50px;
+                    width: cell - 6px;
+                    item: item;
+                }
+            }
+        }
+    }
+}
+
+component MeterCards inherits Scroll {
+    in property <[MeterGroup]> groups;
+    in property <string> empty;
+    if root.groups.length == 0: Note { text: root.empty; }
+    HorizontalLayout {
+        spacing: 12px;
+        for column in 2: VerticalLayout {
+            width: (parent.width - 12px) / 2;
+            alignment: start;
+            for group[i] in root.groups: VerticalLayout {
+                if mod(i, 2) == column: VerticalLayout {
+                    padding-bottom: 12px;
+                    Card {
+                        title: group.title;
+                        note: group.note;
+                        for meter in group.meters: MeterLine { meter: meter; }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component ProfessionsPage inherits MeterCards {
+    groups: Ledger.skills;
+    empty: "No professions or skills were recorded.";
+}
+
+export component ReputationPage inherits MeterCards {
+    groups: Ledger.reputation;
+    empty: "No reputation was recorded.";
+}
+
+export component QuestsPage inherits HorizontalLayout {
+    spacing: 12px;
+    Scroll {
+        width: 330px;
+        gap: 2px;
+        if Ledger.quests.length == 0: Note { text: "The quest log is empty or was not recorded."; }
+        for row in Ledger.quests: Rectangle {
+            height: row.heading ? 32px : 40px;
+            border-radius: 6px;
+            background: row.heading ? transparent : row.quest == Ledger.quest.quest ? Lore.gold.with-alpha(0.14) : area.has-hover ? Lore.raised : transparent;
+            if row.heading: Heading { x: 6px; width: parent.width - 12px; y: 6px; text: row.title; font-size: 14px; }
+            if !row.heading: HorizontalLayout {
+                padding-left: 8px;
+                padding-right: 8px;
+                spacing: 9px;
+                Value { text: row.level; width: 18px; color: Lore.gold; horizontal-alignment: right; }
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    Value { text: row.title; overflow: elide; }
+                    Label { text: row.state; font-size: 11px; color: row.ready ? Lore.good : Theme.muted; }
+                }
+            }
+            area := TouchArea {
+                enabled: !row.heading;
+                clicked => { Ledger.show-quest(row.quest); }
+            }
+        }
+    }
+    Scroll {
+        horizontal-stretch: 1;
+        if Ledger.quest.quest != 0: Card {
+            title: Ledger.quest.title;
+            note: Ledger.quest.meta;
+            HorizontalLayout {
+                spacing: 8px;
+                Value {
+                    text: Ledger.quest.state;
+                    horizontal-stretch: 1;
+                    color: Theme.muted;
+                }
+                Button {
+                    text: Ledger.quest.planned ? "In your plans" : "Add to plans";
+                    selected: Ledger.quest.planned;
+                    clicked => { Ledger.plan-quest(Ledger.quest.quest); }
+                }
+            }
+            Body { text: Ledger.quest.summary; font-size: 13px; }
+            for objective in Ledger.quest.objectives: HorizontalLayout {
+                spacing: 8px;
+                Text { text: objective.done ? "✓" : "○"; color: objective.done ? Lore.good : Theme.muted; font-size: 12.5px; width: 14px; }
+                Body { text: objective.text; color: objective.done ? Theme.muted : Theme.text; horizontal-stretch: 1; }
+                if objective.note != "": Label { text: objective.note; font-size: 11px; }
+            }
+            if Ledger.quest.objectives-note != "": Note { text: Ledger.quest.objectives-note; }
+            if Ledger.quest.rewards != "": HorizontalLayout {
+                spacing: 8px;
+                Label { text: "Rewards"; }
+                Value { text: Ledger.quest.rewards; color: Lore.gold; horizontal-stretch: 1; }
+            }
+            Rectangle { height: 1px; background: Lore.line; }
+            Body { text: Ledger.quest.description; color: #ffffffcc; }
+        }
+        Card {
+            title: "Completed quests";
+            note: Ledger.completed-count;
+            if Ledger.completed-named != "": Body { text: Ledger.completed-named; }
+            Note { text: "The game records completed quests by number. Names appear for quests the Folio has seen in your log."; }
+            if Ledger.completed-ids != "": Note { text: Ledger.completed-ids; color: #ffffff66; }
+        }
+    }
+}
+
+export component PlannerPage inherits HorizontalLayout {
+    spacing: 12px;
+    Card {
+        horizontal-stretch: 3;
+        preferred-width: 300px;
+        title: "Plans and goals";
+        note: Ledger.saved;
+        HorizontalLayout {
+            spacing: 8px;
+            kind := Select {
+                width: 120px;
+                options: Ledger.goal-kinds;
+                chosen(i) => { self.current = i; }
+            }
+            entry := Field {
+                horizontal-stretch: 1;
+                placeholder: "What's next?";
+                accepted(t) => { Ledger.add-goal(kind.current, t); self.text = ""; }
+            }
+            Button {
+                text: "Add";
+                clicked => { Ledger.add-goal(kind.current, entry.text); entry.text = ""; }
+            }
+        }
+        Scroll {
+            height: root.height - 125px;
+            gap: 2px;
+            if Ledger.goals.length == 0: Note {
+                text: "No plans yet. Add one above, or pick a quest in the Quest Journal.";
+            }
+            for goal in Ledger.goals: Rectangle {
+                background: hover.has-hover || remove.has-hover ? Lore.panel : transparent;
+                border-radius: 6px;
+                hover := TouchArea { }
+                HorizontalLayout {
+                    padding: 8px;
+                    spacing: 10px;
+                    VerticalLayout {
+                        alignment: start;
+                        Check { checked: goal.done; toggled => { Ledger.toggle-goal(goal.index); } }
+                    }
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: 2px;
+                        Body { text: goal.text; color: goal.done ? Theme.muted : Theme.text; }
+                        Label { text: goal.kind + (goal.status != "" ? "  ·  " + goal.status : ""); font-size: 11px; }
+                    }
+                    VerticalLayout {
+                        alignment: start;
+                        remove := TouchArea {
+                            width: 18px;
+                            height: 18px;
+                            clicked => { Ledger.remove-goal(goal.index); }
+                            Text { text: "×"; font-size: 16px; color: parent.has-hover ? Theme.text : Theme.muted; }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Card {
+        horizontal-stretch: 2;
+        preferred-width: 200px;
+        title: "Session notes";
+        for _ in Ledger.fresh-fields: Editor {
+            height: root.height - 78px;
+            placeholder: "What happened this session, and where to pick up next time.";
+            text <=> Ledger.session-notes;
+            edited(t) => { Ledger.set-session-notes(t); }
+        }
+    }
+}
+
+export component JournalPage inherits HorizontalLayout {
+    spacing: 12px;
+    VerticalLayout {
+        width: 190px;
+        alignment: start;
+        spacing: 3px;
+        for topic[i] in Ledger.topics: Rectangle {
+            height: 36px;
+            border-radius: 6px;
+            background: i == Ledger.topic ? Lore.gold.with-alpha(0.14) : area.has-hover ? Lore.raised : transparent;
+            HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                Text {
+                    text: topic;
+                    color: i == Ledger.topic ? Lore.gold : Theme.text;
+                    font-family: Lore.serif;
+                    font-size: 14px;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
+                if Ledger.topic-filled[i]: Text { text: "•"; color: Lore.gold; vertical-alignment: center; }
+            }
+            area := TouchArea { clicked => { Ledger.show-topic(i); } }
+        }
+    }
+    Card {
+        horizontal-stretch: 1;
+        title: Ledger.topics[Ledger.topic];
+        note: Ledger.saved;
+        for _ in Ledger.fresh-fields: Editor {
+            height: root.height - 78px;
+            placeholder: Ledger.topic-prompts[Ledger.topic];
+            text <=> Ledger.topic-text;
+            edited(t) => { Ledger.set-topic-text(t); }
+        }
+    }
+}

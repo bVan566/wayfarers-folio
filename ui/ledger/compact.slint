@@ -1,0 +1,77 @@
+// The Ledger on the desktop: one character at a glance. Click to open the rest.
+
+import { Theme } from "@engine/theme.slint";
+import { Label, Value, WidgetFrame } from "@engine/parts.slint";
+import { Ledger, Lore } from "model.slint";
+import { Crest, Meterbar } from "kit.slint";
+
+component Arrow inherits Rectangle {
+    in property <bool> back;
+    callback clicked <=> area.clicked;
+    width: 20px;
+    height: 24px;
+    border-radius: 5px;
+    background: area.has-hover ? Lore.raised : transparent;
+    Path {
+        width: 6px; height: 10px;
+        viewbox-width: 6; viewbox-height: 10;
+        stroke: area.has-hover ? Theme.text : Theme.muted;
+        stroke-width: 1.5px;
+        commands: root.back ? "M 5 1 L 1 5 L 5 9" : "M 1 1 L 5 5 L 1 9";
+    }
+    area := TouchArea { }
+}
+
+export component LedgerWidget inherits WidgetFrame {
+    name: "The Wayfarer's Folio";
+
+    private property <length> inset: root.height < 100px ? 10px : Theme.padding;
+    private property <length> room: root.height - 2 * root.inset;
+    private property <bool> bar: root.room >= 64px;
+    private property <int> rows: !root.bar ? 0 : floor((root.room - 60px) / 18px);
+
+    TouchArea { clicked => { Ledger.open(); } }
+
+    if !Ledger.has-characters: VerticalLayout {
+        padding: root.inset;
+        alignment: center;
+        spacing: 3px;
+        Text { text: root.name; color: Lore.gold; font-family: Lore.serif; font-size: 15px; overflow: elide; }
+        Label { text: "Click to set up"; }
+    }
+
+    if Ledger.has-characters: VerticalLayout {
+        padding: root.inset;
+        spacing: 8px;
+        alignment: root.bar ? start : center;
+        HorizontalLayout {
+            spacing: 10px;
+            Crest { size: 32px; mark: Ledger.who.mark; color: Ledger.who.class-color; }
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                Text { text: Ledger.who.name; color: Theme.text; font-family: Lore.serif; font-size: 15px; overflow: elide; }
+                Label { text: Ledger.who.detail; }
+            }
+            if Ledger.character-count > 1 && root.width >= 220px: HorizontalLayout {
+                VerticalLayout { alignment: center; Arrow { back: true; clicked => { Ledger.step(-1); } } }
+                VerticalLayout { alignment: center; Arrow { clicked => { Ledger.step(1); } } }
+            }
+        }
+        if root.bar: VerticalLayout {
+            spacing: 5px;
+            Meterbar { value: Ledger.who.xp; extra: Ledger.who.rested; fill: Lore.xp; }
+            if root.rows >= 1: HorizontalLayout {
+                spacing: 8px;
+                Label { text: Ledger.who.xp-text; font-size: 11px; horizontal-stretch: 1; }
+                Value { text: Ledger.who.gold; color: Lore.gold; font-size: 11.5px; }
+            }
+        }
+        if root.rows >= 2: VerticalLayout {
+            spacing: 3px;
+            Value { text: Ledger.who.place; overflow: elide; }
+            if root.rows >= 3: Label { text: Ledger.who.quests; }
+            if root.rows >= 4: Label { text: Ledger.who.sync; font-size: 11px; color: Ledger.who.notice != "" ? Theme.warning : #ffffff73; }
+        }
+    }
+}

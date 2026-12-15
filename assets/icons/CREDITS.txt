@@ -1,0 +1,14 @@
+Icons: game-icons.net (https://game-icons.net), used under the Creative Commons
+Attribution 3.0 Unported licence (https://creativecommons.org/licenses/by/3.0/).
+They are recoloured and scaled. The authors of the icons used:
+
+Carl Olsen: brutal-helm, crossbow, flame
+DarkZaitzev: fried-fish
+Delapouite: achilles-heel, all-seeing-eye, angry-eyes, animal-hide, armor-downgrade, bow-arrow, brain-tentacle, bread, cape, charging-bull, chest-armor, enrage, fishing-pole, flanged-mace, flint-spark, gauntlet, gloves, healing, health-potion, heart-armor, herbs-bundle, leg-armor, magic-potion, metal-boot, oak-leaf, plant-seed, remedy, ring, rolled-cloth, scroll-quill, shield-bash, slime, spell-book, steak, stone-pile, sword-brandish, templar-shield, war-pick, water-flask, watermelon, wood-pile, wool
+Faithtoken: ore
+Felbrigg: dodge
+Lorc: angel-wings, bandage-roll, battle-axe, bleeding-heart, bleeding-wound, bloody-sword, boots, breastplate, broadsword, broken-shield, bubbles, bubbling-flask, campfire, cheese-wedge, claw-hammer, conversation, crossed-swords, crown, crystal-ball, crystal-wand, cursed-star, egg-clutch, evil-book, feather, fire-shield, fist, gem-pendant, gems, ghost, ghost-ally, glowing-hands, halberd, heart-tower, holy-symbol, hot-spices, ice-bolt, knapsack, knife-fork, leather-vest, lightning-helix, lightning-shout, magic-shield, magic-swirl, mail-shirt, manacles, meat, meat-hook, medal, metal-bar, mineral-heart, paw, plain-dagger, potion-ball, powder, prayer, psychic-waves, rally-the-troops, robe, round-bottom-flask, rune-stone, sacrificial-dagger, scorpion-tail, screaming, scroll-unfurled, shadow-grasp, shield-reflect, skull-crossed-bones, sonic-shout, spectre, sprint, stone-block, sun, sunbeams, swap-bag, sword-clash, sword-spin, sword-wound, swords-emblem, thrown-daggers, thunder-struck, tied-scroll, tombstone, trousers, virus, wizard-staff
+Lucas: belt, shirt
+Rihlsul: milk-carton
+Sbed: death-skull, regeneration, shield, vial
+Skoll: bracers, knockout, musket, pauldrons
