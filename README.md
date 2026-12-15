@@ -6,7 +6,13 @@ The Wayfarer's Folio is a free, open-source companion app for World of Warcraft 
 
 This is an unofficial, independent companion application for World of Warcraft players. It is not affiliated with, endorsed by, or sponsored by Blizzard Entertainment.
 
-> **Screenshots:** to come.
+![The Folio window: a character's overview with experience, attributes, active effects and the player's own records](docs/screenshots/overview.png)
+
+| Armory | Talents | Desktop widget |
+|---|---|---|
+| ![Equipped items with their icons and item levels](docs/screenshots/armory.png) | ![The Priest talent trees with learned and available talents](docs/screenshots/talents.png) | ![The desktop widget showing the current character](docs/screenshots/widget.png) |
+
+*Screenshots show a demo character, Seren Ashvale.*
 
 The Folio was first released as **Adventurer's Ledger**. That version stays available at [bVan566/adventurers-ledger](https://github.com/bVan566/adventurers-ledger/releases), and the Folio takes over its data (see [Coming from Adventurer's Ledger](#coming-from-adventurers-ledger)).
 
