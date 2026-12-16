@@ -16,6 +16,7 @@ pub mod ui {
 
 static FOLIO: App = App {
     name: "The Wayfarer's Folio",
+    folder: "Wayfarers Folio",
     widgets: &[Spec {
         id: "folio",
         default_size: (264.0, 168.0),

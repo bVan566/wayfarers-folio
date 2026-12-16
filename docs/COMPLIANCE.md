@@ -19,7 +19,7 @@ legal reading are marked as such.
 | No changes to game or add-on files | No write, rename or delete targets the game folder. In a test, no file under the game folder changed while the app ran. | `src/ledger/discovery.rs`, `sync.rs` |
 | No Blizzard credentials | Nothing reads `Battle.net` or launcher files or credential stores. The account folder name is used only to tell characters apart. | `src/ledger/discovery.rs` (`Origin`) |
 | Offline, no telemetry | As above: no network code. | `Cargo.toml` |
-| Own data stored separately | `folio\` beside the program (`ledger\` before the rename): `characters\`, `personal\`, `exports\`; `config.toml` and a log file beside it. | `src/ledger/mod.rs`, `store.rs`, `personal.rs` |
+| Own data stored separately | `folio\` in `%APPDATA%\Wayfarers Folio`, or beside a portable copy (`ledger\` before the rename): `characters\`, `personal\`, `exports\`; `config.toml` and a log file beside it. | `src/ledger/mod.rs`, `store.rs`, `personal.rs` |
 | No account identifiers in exports | Exports leave out the origin (account folder, folders), item links, colours, add-on diagnostics with paths, and crafter signatures. A test checks this. | `src/ledger/export.rs` (`clean`, `exports_hold_no_account_or_other_players`) |
 | No account identifiers in logs | Log lines name a character by a hash-based id (character name plus a hash), never the account. The logs checked contained no account id, username or email. | `src/ledger/sync.rs`, `discovery.rs` (`Origin::id`) |
 

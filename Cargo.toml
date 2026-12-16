@@ -1,6 +1,6 @@
 [package]
 name = "wayfarers-folio"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 publish = false
 license = "MIT"
@@ -11,7 +11,7 @@ authors = ["bVan!"]
 [dependencies]
 # The shared desktop engine, pinned to a release tag of the TinkerCanvas
 # repository. Moving to a newer engine is a deliberate change here.
-engine = { package = "tinkercanvas-engine", git = "https://github.com/bVan566/tinkercanvas", tag = "engine-v0.1.0" }
+engine = { package = "tinkercanvas-engine", git = "https://github.com/bVan566/tinkercanvas", tag = "engine-v0.2.0" }
 # Slint draws into buffers the engine owns: no winit, no GPU backend.
 slint = { version = "1.19.1", default-features = false, features = [
     "compat-1-2",

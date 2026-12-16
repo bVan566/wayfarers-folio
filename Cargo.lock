@@ -3828,8 +3828,8 @@ dependencies = [
 
 [[package]]
 name = "tinkercanvas-engine"
-version = "0.1.0"
-source = "git+https://github.com/bVan566/tinkercanvas?tag=engine-v0.1.0#41310cd961ef79b55a8836d1598f27289715e2d1"
+version = "0.2.0"
+source = "git+https://github.com/bVan566/tinkercanvas?tag=engine-v0.2.0#399ceb04447dd8cc9d99d1f7dc198edc40820367"
 dependencies = [
  "serde",
  "serde_json",
@@ -4227,7 +4227,7 @@ dependencies = [
 
 [[package]]
 name = "wayfarers-folio"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "serde",
  "serde_json",

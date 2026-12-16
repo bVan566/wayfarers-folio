@@ -13,15 +13,16 @@ This is an unofficial, independent companion application for World of Warcraft p
 
 ## Install
 
-1. Extract the zip to a folder you can write to, such as `Documents\Wayfarers Folio`. Not `Program Files`.
-2. Run `wayfarers-folio.exe`. The app is not signed, so Windows may show a warning first.
-3. Log in to a character and log out once, so the add-on saves its data.
+1. Run `wayfarers-folio-<version>-setup.exe`. The app is not signed, so Windows may show a warning first (**More info**, then **Run anyway**). It installs for you only, in `%LOCALAPPDATA%\Programs\Wayfarers Folio`, with no administrator rights, and adds The Wayfarer's Folio to the Start menu.
+2. Log in to a character and log out once, so the add-on saves its data.
 
-Open the Folio by clicking its widget, or from its tray icon, a gold shield (possibly in the overflow area). The tray menu also shows or hides the widget, edits its position, and has About and Exit. If your game folder is not found, choose it in the Folio window. Starting the program again opens the window; `wayfarers-folio.exe --background` starts with only the widget.
+Type *Wayfarer* in Start to open the Folio; right-click it there to pin it. You can also click its widget, or its tray icon, a gold shield (possibly in the overflow area). The tray menu also shows or hides the widget, edits its position, turns **Start with Windows** on or off (it then starts with only the widget), and has About and **Exit The Wayfarer's Folio**. Closing the window leaves the widget and tray icon running; Exit closes everything. Only one copy runs at a time: starting it again opens the window. If your game folder is not found, choose it in the Folio window.
 
-To update, exit the app and replace the program file.
+- **Update:** run the newer setup. It exits the Folio, saving first, replaces the program and keeps your characters, notes and settings.
+- **Uninstall:** Settings > Apps > Installed apps > The Wayfarer's Folio > Uninstall. Your data stays in `%APPDATA%\Wayfarers Folio`; delete that folder too to remove it.
+- **Without installing:** extract the zip anywhere you can write to and run `wayfarers-folio.exe`. Put an empty `config.toml` beside it first to keep everything in that folder (portable); otherwise data goes to `%APPDATA%\Wayfarers Folio` like an installed copy's.
 
-**Coming from Adventurer's Ledger?** The Wayfarer's Folio is its new name. Exit the Ledger, put `wayfarers-folio.exe` in the Ledger's folder and start it. On its first start it renames the `ledger` folder to `folio` and updates `config.toml`, keeping the old one as `config.ledger.toml`. Your characters, notes, plans and widget position carry over. You can then delete `adventurers-ledger.exe` and `adventurers-ledger.log`. Exports made from now on are marked `wayfarers-folio-character` and `wayfarers-folio-roster`. To uninstall, exit and delete the folder. The app does not start with Windows.
+**Coming from Adventurer's Ledger, or from an earlier Folio zip?** Exit it first. To keep using that folder, put the new `wayfarers-folio.exe` in it and start it: a folder with a `config.toml` is used as it is. To install instead, copy `config.toml` and the `folio` (or `ledger`) folder into `%APPDATA%\Wayfarers Folio` before starting the installed Folio. A Ledger's `ledger` folder is renamed to `folio` on first start and `config.toml` updated, keeping the old one as `config.ledger.toml`. Your characters, notes, plans and widget position carry over. Exports made from now on are marked `wayfarers-folio-character` and `wayfarers-folio-roster`.
 
 ## What the app reads and writes
 
@@ -40,9 +41,10 @@ To update, exit the app and replace the program file.
 
 **Stores:**
 
-- Everything in the `folio` folder beside the program: copies of your characters' data, your notes, and exports. Back that folder up to keep your notes.
+- Everything in `%APPDATA%\Wayfarers Folio` (or beside a portable copy): `config.toml`, and the `folio` folder with copies of your characters' data, your notes, and exports. Back that folder up to keep your notes. Installing, updating and uninstalling never change it.
 - **Export** writes a JSON file to `folio\exports`, without account identifiers, folder paths, item links or crafters' signatures. Your notes are included only if you choose so.
-- The log file `wayfarers-folio.log` beside the program names characters by an internal id, not by your account.
+- The log file `wayfarers-folio.log` beside `config.toml` names characters by an internal id, not by your account.
+- **Start with Windows**, when you turn it on, is one entry in your Windows startup list. Uninstalling removes it.
 
 ## Good to know
 
