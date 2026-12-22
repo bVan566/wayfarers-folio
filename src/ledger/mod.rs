@@ -88,11 +88,54 @@ pub fn start(services: impl FnOnce() -> Services) {
     }
 }
 
-/// Saves and closes. The worker finishes what it is writing.
+/// Saves and closes. The worker finishes what it is writing. The application
+/// is quitting and cannot stay, so notes that cannot be saved are given up only
+/// when the player says so.
 pub fn stop() {
     if let Some(l) = LEDGER.take() {
-        l.notebook.save();
+        while let Err(e) = l.notebook.save() {
+            if unsaved_notes(None, &e, false) != Unsaved::Retry {
+                l.notebook.discard();
+                break;
+            }
+        }
         l.window.take();
+    }
+}
+
+#[derive(PartialEq)]
+enum Unsaved {
+    Retry,
+    Discard,
+    KeepOpen,
+}
+
+/// Asks what to do with notes that could not be saved.
+fn unsaved_notes(owner: Option<HWND>, error: &str, can_keep_open: bool) -> Unsaved {
+    use windows::Win32::UI::WindowsAndMessaging::{
+        IDNO, IDRETRY, IDYES, MB_ICONWARNING, MB_RETRYCANCEL, MB_SETFOREGROUND, MB_YESNOCANCEL, MessageBoxW,
+    };
+    use windows::core::HSTRING;
+    let (text, style) = if can_keep_open {
+        let text = format!(
+            "Your notes could not be saved:\n{error}\n\nYes: try saving again.\nNo: close and discard the unsaved \
+             changes.\nCancel: keep the window open with your changes."
+        );
+        (text, MB_YESNOCANCEL)
+    } else {
+        let text = format!(
+            "Your notes could not be saved:\n{error}\n\nRetry: try saving again.\nCancel: quit and discard the \
+             unsaved changes."
+        );
+        (text, MB_RETRYCANCEL)
+    };
+    let title = HSTRING::from("The Wayfarer's Folio: notes not saved");
+    let answer = unsafe { MessageBoxW(owner, &HSTRING::from(text), &title, style | MB_ICONWARNING | MB_SETFOREGROUND) };
+    match answer {
+        IDYES | IDRETRY => Unsaved::Retry,
+        IDNO => Unsaved::Discard,
+        _ if can_keep_open => Unsaved::KeepOpen,
+        _ => Unsaved::Discard,
     }
 }
 
@@ -149,7 +192,16 @@ pub fn handle(event: usize) {
             }
         }
         CLOSE => {
-            l.notebook.save();
+            while let Err(e) = l.notebook.save() {
+                match unsaved_notes(l.hwnd(), &e, true) {
+                    Unsaved::Retry => continue,
+                    Unsaved::Discard => l.notebook.discard(),
+                    Unsaved::KeepOpen => {
+                        l.saved_note(false);
+                        return;
+                    }
+                }
+            }
             drop(l.window.take());
         }
         CHOOSE => l.choose_folder(),
@@ -538,7 +590,9 @@ impl Ledger {
         if *self.selected.borrow() == id {
             return;
         }
-        self.notebook.save();
+        // Unsaved notes stay in memory, kept for their character and tried again
+        // at the next save, close or quit.
+        let saved = self.notebook.save().is_ok();
         self.selected.replace(id.to_owned());
         let kept = std::fs::create_dir_all(&self.data_dir)
             .and_then(|_| store::write_atomic(&self.data_dir.join("selected.txt"), id.as_bytes()));
@@ -555,6 +609,16 @@ impl Ledger {
         self.show_identity();
         self.show_record();
         self.show_personal();
+        if !saved {
+            self.saved_note(false);
+        }
+    }
+
+    fn saved_note(&self, saved: bool) {
+        let note = if saved { "Saved" } else { "Notes could not be saved and are kept unsaved; see the log" };
+        if let Some(v) = self.window_view() {
+            v.global::<ui::Ledger>().set_saved(note.into());
+        }
     }
 
     fn step(&self, by: i32) {
@@ -574,10 +638,7 @@ impl Ledger {
         self.notebook.edit(&id, f);
         self.save.start(TimerMode::SingleShot, SAVE_AFTER, || {
             let Some(l) = ledger() else { return };
-            let note = if l.notebook.save() { "Saved" } else { "Could not be saved; see the log" };
-            if let Some(v) = l.window_view() {
-                v.global::<ui::Ledger>().set_saved(note.into());
-            }
+            l.saved_note(l.notebook.save().is_ok());
         });
     }
 

@@ -69,13 +69,31 @@ impl Store {
         let dir = self.dir.join(new.id());
         fs::create_dir_all(&dir)?;
         let moment = Moment::of(new.captured, &new.data);
-        // History first: if we stop in between, the next import repeats the
-        // record and finds the line already there.
-        if !history.last().is_some_and(|last| last.same_state(&moment)) {
-            let mut line = serde_json::to_vec(&moment)?;
-            line.push(b'\n');
-            OpenOptions::new().create(true).append(true).open(dir.join("history.jsonl"))?.write_all(&line)?;
-            history.push(moment);
+        // History first, then the record. If the record cannot be replaced, the
+        // import fails and is retried, so the line may already be on disk while
+        // the caller's copy of the history lacks it. Compare with the file, not
+        // the copy, so a retry does not add the same state twice. Only the last
+        // line counts: going back to an earlier state is a distinct entry.
+        let file = dir.join("history.jsonl");
+        let (durable, ends_cleanly) = last_moment(&file)?;
+        match durable {
+            Some(last) if last.same_state(&moment) => {
+                if !history.last().is_some_and(|h| h.same_state(&last)) {
+                    history.push(last);
+                }
+            }
+            _ => {
+                let mut line = Vec::new();
+                if !ends_cleanly {
+                    line.push(b'\n'); // keep a line cut short by a crash apart from this one
+                }
+                line.extend(serde_json::to_vec(&moment)?);
+                line.push(b'\n');
+                let mut f = OpenOptions::new().create(true).append(true).open(&file)?;
+                f.write_all(&line)?;
+                f.sync_all()?;
+                history.push(moment);
+            }
         }
         write_atomic(&dir.join("record.json"), &serde_json::to_vec(&new)?)?;
         Ok((outcome, Some(new)))
@@ -86,6 +104,18 @@ impl Store {
 fn history(dir: &Path) -> Vec<Moment> {
     let text = fs::read_to_string(dir.join("history.jsonl")).unwrap_or_default();
     text.lines().filter_map(|l| serde_json::from_str(l).ok()).collect()
+}
+
+/// The last readable line of a history file, and whether the file is empty or
+/// ends with a line break. A missing file has no lines.
+fn last_moment(file: &Path) -> io::Result<(Option<Moment>, bool)> {
+    let bytes = match fs::read(file) {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok((None, true)),
+        other => other?,
+    };
+    let ends_cleanly = bytes.last().is_none_or(|b| *b == b'\n');
+    let last = bytes.split(|b| *b == b'\n').rev().find_map(|l| serde_json::from_slice(l).ok());
+    Ok((last, ends_cleanly))
 }
 
 /// Replaces a file in one step, so an interrupted save leaves the old one.

@@ -4,8 +4,12 @@
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
-use windows::Win32::Foundation::ERROR_SUCCESS;
-use windows::Win32::Storage::FileSystem::GetDriveTypeW;
+use windows::Win32::Foundation::{ERROR_SUCCESS, HANDLE};
+use windows::Win32::Storage::FileSystem::{
+    FILE_FLAG_BACKUP_SEMANTICS, FILE_NAME_NORMALIZED, FILE_READ_ATTRIBUTES, FILE_SHARE_DELETE, FILE_SHARE_READ,
+    FILE_SHARE_WRITE, FILE_TYPE_DISK, GETFINALPATHNAMEBYHANDLE_FLAGS, GetDriveTypeW, GetFileType,
+    GetFinalPathNameByHandleW, VOLUME_NAME_DOS,
+};
 use windows::Win32::System::Registry::{HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ, RegGetValueW};
 use windows::core::{HSTRING, w};
 
@@ -39,6 +43,56 @@ impl Origin {
 pub struct Source {
     pub origin: Origin,
     pub file: PathBuf,
+    /// The client folder the file was found under, and must stay under.
+    pub client: PathBuf,
+}
+
+/// Opens a character file for reading, once, and makes sure that what was
+/// opened is a regular file on disk inside the client folder, wherever links on
+/// the way lead. Read-only and fully shared, so the game can keep writing or
+/// replacing the file. If containment cannot be verified, the file is not used.
+pub fn open_contained(client: &Path, file: &Path) -> Result<fs::File, String> {
+    use std::os::windows::fs::OpenOptionsExt;
+    let share = (FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE).0;
+    let f = fs::OpenOptions::new().read(true).share_mode(share).open(file);
+    let f = f.map_err(|e| format!("file not readable: {e}"))?;
+    let on_disk = unsafe { GetFileType(handle(&f)) } == FILE_TYPE_DISK;
+    if !on_disk || !f.metadata().is_ok_and(|m| m.is_file()) {
+        return Err("not a regular file".into());
+    }
+    let root = fs::OpenOptions::new()
+        .access_mode(FILE_READ_ATTRIBUTES.0)
+        .share_mode(share)
+        .custom_flags(FILE_FLAG_BACKUP_SEMANTICS.0)
+        .open(client)
+        .map_err(|e| format!("game folder not available: {e}"))?;
+    let (inside, root) = (final_path(&f)?, final_path(&root)?);
+    if inside == root || !inside.starts_with(&root) {
+        return Err("the file leads outside the game folder and was not read".into());
+    }
+    Ok(f)
+}
+
+/// Where an open handle really is, after links, in normalized form.
+fn final_path(f: &fs::File) -> Result<PathBuf, String> {
+    use std::os::windows::ffi::OsStringExt;
+    let mut buf = vec![0u16; 512];
+    loop {
+        let flags = GETFINALPATHNAMEBYHANDLE_FLAGS(FILE_NAME_NORMALIZED.0 | VOLUME_NAME_DOS.0);
+        let n = unsafe { GetFinalPathNameByHandleW(handle(f), &mut buf, flags) } as usize;
+        if n == 0 {
+            return Err(format!("could not verify where the file is: {}", std::io::Error::last_os_error()));
+        }
+        if n < buf.len() {
+            return Ok(PathBuf::from(std::ffi::OsString::from_wide(&buf[..n])));
+        }
+        buf.resize(n + 1, 0);
+    }
+}
+
+fn handle(f: &fs::File) -> HANDLE {
+    use std::os::windows::io::AsRawHandle;
+    HANDLE(f.as_raw_handle())
 }
 
 /// Client folders for a manually chosen directory, which may be the
@@ -109,7 +163,7 @@ pub fn characters(client: &Path) -> Vec<Source> {
                             group: groups.join("/"),
                             folder: name(&sub),
                         };
-                        out.push(Source { origin, file });
+                        out.push(Source { origin, file, client: client.to_owned() });
                     }
                     let groups = [groups.as_slice(), &[name(&sub)]].concat();
                     deeper.push((sub, groups));

@@ -84,19 +84,40 @@ impl Notebook {
         }
     }
 
-    /// Writes unsaved changes. Returns false if something could not be saved;
-    /// it stays unsaved and is tried again next time.
-    pub fn save(&self) -> bool {
+    /// Writes unsaved changes. On failure the changes stay in memory, still
+    /// unsaved, and are tried again next time; the error says why.
+    pub fn save(&self) -> Result<(), String> {
         let ids: Vec<String> = self.unsaved.borrow().iter().cloned().collect();
+        let mut failed = None;
         for id in ids {
-            let json = serde_json::to_vec_pretty(&self.get(&id)).unwrap_or_default();
-            let done = std::fs::create_dir_all(&self.dir).and_then(|_| write_atomic(&self.path(&id), &json));
+            let json = serde_json::to_vec_pretty(&self.get(&id)).map_err(std::io::Error::other);
+            let done = json
+                .and_then(|json| std::fs::create_dir_all(&self.dir).and_then(|_| write_atomic(&self.path(&id), &json)));
             match done {
                 Ok(()) => drop(self.unsaved.borrow_mut().remove(&id)),
-                Err(e) => log!("folio: notes not saved: {e}"),
+                Err(e) => {
+                    log!("folio: notes not saved: {e}");
+                    failed.get_or_insert(e.to_string());
+                }
             }
         }
-        self.unsaved.borrow().is_empty()
+        failed.map_or(Ok(()), Err)
+    }
+
+    #[cfg(test)]
+    fn has_unsaved(&self) -> bool {
+        !self.unsaved.borrow().is_empty()
+    }
+
+    /// Drops unsaved changes, at the player's explicit request only. What is on
+    /// disk is left as it is and is read again when next needed.
+    pub fn discard(&self) {
+        let ids: Vec<String> = self.unsaved.borrow_mut().drain().collect();
+        let mut open = self.open.borrow_mut();
+        for id in ids {
+            log!("folio: unsaved notes for {id} discarded by the player");
+            open.remove(&id);
+        }
     }
 }
 
@@ -126,7 +147,7 @@ mod tests {
         std::fs::write(dir.join("personal/a.json"), r#"{"server":"X","later":{"k":1}}"#).unwrap();
         let n = Notebook::new(&dir);
         n.edit("a", |p| drop(p.journal.insert("story".into(), "Once\n\"…\"".into())));
-        assert!(n.save());
+        n.save().unwrap();
         let again = Notebook::new(&dir).get("a");
         assert_eq!((again.server.as_str(), again.journal["story"].as_str()), ("X", "Once\n\"…\""));
         assert_eq!(again.other["later"]["k"], 1, "unknown fields survive");
@@ -135,6 +156,33 @@ mod tests {
         assert_eq!(Notebook::new(&dir).get("a"), Personal::default());
         let kept = std::fs::read_dir(dir.join("personal")).unwrap().flatten();
         assert!(kept.into_iter().any(|e| std::fs::read_to_string(e.path()).unwrap() == "{ half"));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_failed_save_keeps_the_edit_until_saved_or_discarded() {
+        let dir = std::env::temp_dir().join(format!("bvan-ledger-notes-fail-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        // A file where the notes folder belongs makes every save fail.
+        std::fs::write(dir.join("personal"), "in the way").unwrap();
+        let n = Notebook::new(&dir);
+        n.edit("a", |p| p.session_notes = "Met Thrall".into());
+        assert!(n.save().is_err());
+        assert!(n.save().is_err(), "still failing when tried again");
+        assert!(n.has_unsaved());
+        assert_eq!(n.get("a").session_notes, "Met Thrall", "the edit is still there");
+
+        std::fs::remove_file(dir.join("personal")).unwrap();
+        n.save().unwrap();
+        assert!(!n.has_unsaved());
+        assert_eq!(Notebook::new(&dir).get("a").session_notes, "Met Thrall", "saved once possible");
+
+        // Discarding is explicit and leaves what is on disk.
+        n.edit("a", |p| p.session_notes = "Unwanted".into());
+        n.discard();
+        assert!(!n.has_unsaved());
+        assert_eq!(n.get("a").session_notes, "Met Thrall");
         std::fs::remove_dir_all(dir).unwrap();
     }
 }
