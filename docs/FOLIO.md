@@ -66,4 +66,4 @@ The game's saved data says which talents a character has learned, not where they
 
 | `src/main.rs`, `src/emblem.rs` | The application's identity for the engine, its emblem |
 
-The module's code lives in `src/ledger/` and `ui/ledger/`, names kept from the app's first release. The shared engine ([TinkerCanvas engine](https://github.com/bVan566/tinkercanvas/tree/main/engine)) provides the host, desktop windows, tray, configuration and logging. It knows the Folio only through the `Module` implementation `ledger::Folio` and the one widget listed in `src/main.rs`.
+The module's code lives in `src/ledger/` and `ui/ledger/`, names kept from the app's first release. The engine in `engine/` (the Folio's own copy of the [TinkerCanvas](https://github.com/bVan566/tinkercanvas) engine 0.2.0) provides the host, desktop windows, tray, configuration and logging. It knows the Folio only through the `Module` implementation `ledger::Folio` and the one widget listed in `src/main.rs`.

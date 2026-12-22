@@ -3829,7 +3829,6 @@ dependencies = [
 [[package]]
 name = "tinkercanvas-engine"
 version = "0.2.0"
-source = "git+https://github.com/bVan566/tinkercanvas?tag=engine-v0.2.0#399ceb04447dd8cc9d99d1f7dc198edc40820367"
 dependencies = [
  "serde",
  "serde_json",

@@ -49,7 +49,7 @@ Details are in [docs/FOLIO.md](docs/FOLIO.md). What was checked, and how, is in 
 
 ## Build from source
 
-Requires the Rust stable toolchain for MSVC (`x86_64-pc-windows-msvc`) and the Windows SDK that comes with the Visual Studio Build Tools (the build uses its `rc.exe` for the program icon). Cargo fetches the shared engine from the [TinkerCanvas](https://github.com/bVan566/tinkercanvas) repository at the tag named in `Cargo.toml`.
+Requires the Rust stable toolchain for MSVC (`x86_64-pc-windows-msvc`) and the Windows SDK that comes with the Visual Studio Build Tools (the build uses its `rc.exe` for the program icon). Everything it needs is in this repository: the desktop engine is in `engine/`.
 
 ```powershell
 git clone https://github.com/bVan566/wayfarers-folio
@@ -60,12 +60,7 @@ cargo test
 
 The program is `target\release\wayfarers-folio.exe`. Run from there, it uses the same data as an installed copy, in `%APPDATA%\Wayfarers Folio`; give it `--config <file>`, or copy it to a folder with a `config.toml`, to keep separate data. Exit an installed copy first: one runs at a time.
 
-To work on the engine at the same time, clone TinkerCanvas beside this repository and add to `Cargo.toml`, without committing it:
-
-```toml
-[patch."https://github.com/bVan566/tinkercanvas"]
-tinkercanvas-engine = { path = "../tinkercanvas/engine" }
-```
+The engine in `engine/` is the Folio's own copy of the [TinkerCanvas](https://github.com/bVan566/tinkercanvas) engine, taken from its tag `engine-v0.2.0`. Change it here; it does not follow TinkerCanvas by itself. `cargo test --workspace` tests both.
 
 `tools\package.ps1` (PowerShell 7) builds the downloads into `dist\public`: `wayfarers-folio-<version>-setup.exe` from `installer\wayfarers-folio.iss` if [Inno Setup 6](https://jrsoftware.org/isinfo.php) is installed, and the portable zip, with `THIRD-PARTY-NOTICES.txt` for every linked component, the icon credits and the talent data credits. It stops if the program contains your Windows username. It uploads nothing. Never share the rest of `dist`: it holds your characters and notes.
 
@@ -85,6 +80,6 @@ The Wayfarer's Folio's own code is under the [MIT License](LICENSE). The parts b
 - Character data comes from [WoW Tools Forever](https://github.com/kejith/WoWToolsForever) by Kejith, a separate add-on licensed under GPL-3.0. Its code is not part of this app.
 - Icons from [game-icons.net](https://game-icons.net) by Lorc, Delapouite and others, used under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) and recoloured ([assets/icons/CREDITS.txt](assets/icons/CREDITS.txt)). They are not Blizzard artwork. No game art, sounds, fonts or game data files are included.
 - Priest and Warrior talent tree data (names, places, ranks and prerequisites) adapted from [Talents Forever](https://talentsforever.com/), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([assets/talents/CREDITS.txt](assets/talents/CREDITS.txt)).
-- The desktop engine is [TinkerCanvas](https://github.com/bVan566/tinkercanvas)'s, under the MIT License.
+- The desktop engine in `engine/` comes from [TinkerCanvas](https://github.com/bVan566/tinkercanvas) (tag `engine-v0.2.0`, same author), under the MIT License.
 
 World of Warcraft and Blizzard Entertainment are trademarks or registered trademarks of Blizzard Entertainment, Inc. in the U.S. and/or other countries. Other names are the property of their owners.

@@ -8,10 +8,13 @@ description = "The Wayfarer's Folio: an RPG companion for World of Warcraft Fore
 repository = "https://github.com/bVan566/wayfarers-folio"
 authors = ["bVan!"]
 
+[workspace]
+members = ["engine"]
+
 [dependencies]
-# The shared desktop engine, pinned to a release tag of the TinkerCanvas
-# repository. Moving to a newer engine is a deliberate change here.
-engine = { package = "tinkercanvas-engine", git = "https://github.com/bVan566/tinkercanvas", tag = "engine-v0.2.0" }
+# The desktop engine, Folio's own copy in engine/: taken from TinkerCanvas
+# (tag engine-v0.2.0), so the Folio builds by itself. Changes to it are made here.
+engine = { package = "tinkercanvas-engine", path = "engine" }
 # Slint draws into buffers the engine owns: no winit, no GPU backend.
 slint = { version = "1.19.1", default-features = false, features = [
     "compat-1-2",
